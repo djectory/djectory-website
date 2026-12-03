@@ -14,13 +14,13 @@ document.addEventListener("DOMContentLoaded", () => {
   ---------------------------- */
   const roles = [
     "Linux", "VMware", "Storage & SAN", "Veeam & Zerto",
-    "Oracle DB", "Oracle EBS", "OCI", "Automation"
+    "NetApp ONTAP", "OCI", "Automation"
   ];
   const typed = document.getElementById("roles");
 
   if (typed) {
     if (reduceMotion) {
-      typed.textContent = "Linux · VMware · Oracle · OCI";
+      typed.textContent = "Linux · VMware · NetApp · OCI";
     } else {
       let wordIndex = 0;
       let charIndex = 0;
