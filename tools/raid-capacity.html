@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAID capacity calculator | Djectory Tools</title>
+  <meta name="description" content="How much usable space will your RAID array give you? Compare RAID 0, 1, 5, 6 and 10, with hot spares.">
+  <link rel="canonical" href="https://djectory.com/tools/raid-capacity.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/editorial.css">
+  <link rel="stylesheet" href="../assets/css/tools.css">
+</head>
+<body data-tool="raid-capacity">
+
+<header>
+  <nav class="navbar">
+    <a class="tool-brand" href="../index.html">Djectory</a>
+    <ul>
+      <li><a href="index.html">All tools</a></li>
+      <li><a href="../index.html#start-project">Start a project</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="tool-page">
+  <div class="tool-kicker">Tool</div>
+  <h1>RAID capacity calculator</h1>
+  <p class="tool-intro">Enter your disks and choose a RAID level. The usable capacity and fault tolerance update as you change them.</p>
+
+  <div class="tool-grid">
+    <form class="tool-form" onsubmit="return false">
+      <div class="field">
+        <label for="disks">Number of disks</label>
+        <input id="disks" data-input type="number" value="6" step="1" min="1">
+      </div>
+      <div class="field">
+        <label for="disk-size">Size of each disk (TB)</label>
+        <input id="disk-size" data-input type="number" value="4" step="any" min="0">
+      </div>
+      <div class="field">
+        <label for="level">RAID level</label>
+        <select id="level" data-input>
+          <option value="RAID0">RAID0</option>
+          <option value="RAID1">RAID1</option>
+          <option value="RAID5">RAID5</option>
+          <option value="RAID6" selected>RAID6</option>
+          <option value="RAID10">RAID10</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="spares">Hot spare disks</label>
+        <input id="spares" data-input type="number" value="0" step="1" min="0">
+        <div class="help">Spares are kept out of the array.</div>
+      </div>
+    </form>
+
+    <aside class="tool-result" aria-live="polite">
+      <div class="result-headline" id="headline"></div>
+      <div class="result-summary" id="summary"></div>
+      <div id="rows"></div>
+      <div class="result-actions">
+        <button type="button" id="copy-link">Copy link to this result</button>
+        <button type="button" id="copy-result" class="secondary">Copy summary</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="formula"><strong>Formula.</strong> Active disks = total − spares. RAID 0 uses all active disks. RAID 1 is a mirror, so usable = one disk. RAID 5 loses one disk to parity. RAID 6 loses two. RAID 10 keeps half. Check your vendor's exact layout before you buy.</div>
+
+  <div class="tool-cta">
+    <p>Choosing a RAID level for a NetApp or SAN build? The right answer depends on the workload, so it's worth a quick review before you commit.</p>
+    <a href="../index.html#start-project">Start a project →</a>
+  </div>
+</main>
+
+<script src="../assets/js/tools.js"></script>
+</body>
+</html>
