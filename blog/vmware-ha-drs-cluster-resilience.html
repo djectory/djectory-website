@@ -1,125 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VMware HA & DRS: A Practical Guide to Cluster Resilience - Djectory</title>
-<meta name="description" content="A practical, field-tested guide to VMware vSphere HA and DRS - admission control, automation levels, and common pitfalls that break cluster resilience.">
-<style>
-  :root{
-    --bg:#05060a;
-    --bg-panel:#0a0d16;
-    --grid:#12182a;
-    --cyan:#2ef2ff;
-    --magenta:#ff2ee0;
-    --amber:#ffb92e;
-    --text:#d9e6ef;
-    --text-dim:#7d8aa0;
-    --mono: 'JetBrains Mono', 'Courier New', monospace;
-    --disp: 'Orbitron', var(--mono);
-  }
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VMware HA & DRS: A Practical Guide to Cluster Resilience - Djectory</title>
+  <meta name="description" content="A practical, field-tested guide to VMware vSphere HA and DRS - admission control, automation levels, and common pitfalls that break cluster resilience.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/article.css">
 
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
-  body{ background:var(--bg); color:var(--text); font-family:var(--mono); line-height:1.7; }
-
-  .grid-bg{
-    position:fixed; inset:0; z-index:0;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size:44px 44px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
-    opacity:0.5;
-  }
-  a{ color:inherit; text-decoration:none; }
-  section, header, footer, main{ position:relative; z-index:2; }
-
-  nav{
-    position:fixed; top:0; left:0; right:0; z-index:50;
-    display:flex; justify-content:space-between; align-items:center;
-    padding:20px 6%;
-    backdrop-filter:blur(8px);
-    background:rgba(5,6,10,0.7);
-    border-bottom:1px solid rgba(46,242,255,0.15);
-  }
-  .brand{ font-family:var(--disp); font-weight:900; font-size:1.15rem; letter-spacing:2px; color:var(--cyan); text-shadow:0 0 12px rgba(46,242,255,0.7);}
-  .brand span{ color:var(--magenta); text-shadow:0 0 12px rgba(255,46,224,0.7); }
-  .back-link{ font-size:0.78rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); transition:color .25s; }
-  .back-link:hover{ color:var(--cyan); }
-
-  main{ max-width:760px; margin:0 auto; padding:150px 6% 100px; }
-
-  .article-tag{ font-size:0.72rem; letter-spacing:4px; text-transform:uppercase; color:var(--amber); text-shadow:0 0 8px rgba(255,185,46,0.5); }
-  h1.article-title{
-    font-family:var(--disp); font-weight:700; font-size:clamp(1.7rem,4.5vw,2.7rem);
-    color:#eafcff; margin-top:14px; line-height:1.25;
-  }
-  .article-meta{ margin-top:16px; color:var(--text-dim); font-size:0.82rem; display:flex; gap:18px; flex-wrap:wrap; }
-
-  .article-body{ margin-top:46px; }
-  .article-body h2{
-    font-family:var(--disp); font-weight:700; font-size:1.35rem; color:var(--cyan);
-    text-shadow:0 0 10px rgba(46,242,255,0.4);
-    margin:44px 0 16px;
-  }
-  .article-body h3{ font-family:var(--disp); font-weight:600; font-size:1.05rem; color:#eafcff; margin:28px 0 12px; }
-  .article-body p{ color:var(--text); font-size:0.96rem; margin-bottom:16px; }
-  .article-body p.dim{ color:var(--text-dim); }
-  .article-body ul, .article-body ol{ margin:0 0 18px 22px; color:var(--text); font-size:0.96rem; }
-  .article-body li{ margin-bottom:8px; }
-  .article-body strong{ color:#eafcff; }
-  .callout{
-    border-left:3px solid var(--magenta);
-    background:var(--bg-panel);
-    padding:16px 20px; border-radius:4px;
-    margin:24px 0; font-size:0.9rem; color:var(--text-dim);
-  }
-  .callout strong{ color:var(--magenta); }
-  code, .inline-code{
-    font-family:var(--mono); background:rgba(46,242,255,0.08); color:var(--cyan);
-    padding:2px 6px; border-radius:3px; font-size:0.88em;
-  }
-
-  .article-footer{
-    margin-top:60px; padding-top:30px; border-top:1px solid rgba(46,242,255,0.15);
-    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
-  }
-  .footer-cta{
-    font-size:0.85rem; color:var(--cyan); border:1px solid var(--cyan); padding:10px 20px; border-radius:2px;
-    box-shadow:0 0 16px rgba(46,242,255,0.25); transition:all .25s;
-  }
-  .footer-cta:hover{ box-shadow:0 0 26px rgba(46,242,255,0.6); }
-
-  footer.site-footer{ text-align:center; padding:36px 6%; color:var(--text-dim); font-size:0.78rem; border-top:1px solid rgba(46,242,255,0.1); }
-  footer.site-footer .brand-mini{ color:var(--cyan); }
-
-  .diagram-wrap{
-    margin:30px 0; padding:22px 20px 18px;
-    background:var(--bg-panel);
-    border:1px solid rgba(46,242,255,0.2);
-    border-radius:8px;
-    box-shadow:0 0 30px rgba(46,242,255,0.08);
-  }
-  .diagram-wrap svg{ width:100%; height:auto; display:block; }
-  .diagram-cap{
-    margin-top:14px; text-align:center; font-size:0.76rem; letter-spacing:0.5px;
-    color:var(--text-dim); text-transform:uppercase;
-  }
-  .diagram-cap span{ color:var(--amber); }
-
-  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
-</style>
+  <link rel="stylesheet" href="/assets/css/modern.css">
 </head>
 <body>
 
-<div class="grid-bg"></div>
-
-<nav>
-  <div class="brand">DJ<span>ECTORY</span></div>
-  <a href="/#knowledge" class="back-link">← Back to articles</a>
-</nav>
+<header>
+  <nav class="site-nav">
+    <a class="brand" href="/">Djectory</a>
+    <ul>
+      <li><a href="/#knowledge">← Back to articles</a></li>
+      <li><a href="/#start-project">Start a project</a></li>
+    </ul>
+  </nav>
+</header>
 
 <main>
   <div class="article-tag">// Focus Areas · VMware</div>
@@ -307,7 +210,7 @@
 </main>
 
 <footer class="site-footer">
-  <span class="brand-mini">Djectory</span> - Linux • Cloud • Storage • Automation · © 2026
+  <span class="brand-mini">Djectory</span> · Full-stack infrastructure · © 2026
 </footer>
 
 </body>

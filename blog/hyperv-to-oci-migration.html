@@ -1,33 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hyper-V to OCI Migration Guide | Djectory</title>
-    <meta name="description" content="Step-by-step guide on backing up a Hyper-V VM, converting it to VMDK format, and deploying it as a custom image in Oracle Cloud Infrastructure (OCI).">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hyper-V to OCI Migration Guide | Djectory</title>
+  <meta name="description" content="Step-by-step guide on backing up a Hyper-V VM, converting it to VMDK format, and deploying it as a custom image in Oracle Cloud Infrastructure (OCI).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/article.css">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/modern.css">
 </head>
 <body>
 
-<div class="background-grid"></div>
-
 <header>
-    <nav class="navbar">
-        <div class="logo">
-            <div class="logo-icon">D</div>
-            <div class="logo-text">
-                <h2>DJECTORY</h2>
-                <span>Full-Stack Infrastructure</span>
-            </div>
-        </div>
-        <ul>
-            <li><a href="../index.html#knowledge">← Back to articles</a></li>
-        </ul>
-    </nav>
+  <nav class="site-nav">
+    <a class="brand" href="/">Djectory</a>
+    <ul>
+      <li><a href="/#knowledge">← Back to articles</a></li>
+      <li><a href="/#start-project">Start a project</a></li>
+    </ul>
+  </nav>
 </header>
 
 <main class="article-container">
@@ -140,10 +134,8 @@ oci os object put -bn migration-bucket --name converted_disk.vmdk --file convert
 
 </main>
 
-<footer>
-    <div class="copyright">
-        © 2026 Djectory. Built by Djectory.
-    </div>
+<footer class="site-footer">
+  <span class="brand-mini">Djectory</span> · Full-stack infrastructure · © 2026
 </footer>
 
 </body>
