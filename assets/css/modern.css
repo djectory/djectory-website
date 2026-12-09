@@ -373,3 +373,42 @@ footer,
   body::before,
   .hero h1{ animation:none !important; }
 }
+
+.cert-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  gap:20px;
+}
+.cert-card{
+  display:flex;
+  gap:18px;
+  align-items:center;
+  padding:20px 22px;
+  background:var(--glass);
+  border:1px solid var(--rule);
+  border-radius:18px;
+  text-decoration:none;
+  backdrop-filter:blur(14px);
+  transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.cert-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(46,242,255,0.45);
+  box-shadow:0 14px 40px rgba(46,242,255,0.14);
+}
+.cert-card img{
+  width:76px;
+  height:76px;
+  object-fit:contain;
+  flex-shrink:0;
+}
+.cert-card h3{
+  font-size:17px;
+  margin:0 0 6px;
+  color:var(--ink);
+}
+.cert-card p{
+  margin:0;
+  font-size:13px;
+  color:var(--muted);
+}
