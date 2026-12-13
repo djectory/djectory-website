@@ -37,9 +37,17 @@
         <input id="size" data-input type="number" value="500" step="any" min="0">
       </div>
       <div class="field">
-        <label for="speed">Measured link speed (Mbps)</label>
+        <label for="speed">Link speed</label>
         <input id="speed" data-input type="number" value="100" step="any" min="0">
         <div class="help">Use a speed test on the same network as your backup target.</div>
+      </div>
+      <div class="field">
+        <label for="speed-unit">Speed unit</label>
+        <select id="speed-unit" data-input>
+          <option value="Mbps" selected>Mbps (network speed)</option>
+          <option value="MB/s">MB/s (as backup software shows it)</option>
+        </select>
+        <div class="help">Backup tools usually report MB/s. Pick it to enter the number as shown.</div>
       </div>
       <div class="field">
         <label for="eff">Backup efficiency (%)</label>
@@ -59,6 +67,8 @@
       <div class="result-actions">
         <button type="button" id="copy-link">Copy link to this result</button>
         <button type="button" id="copy-result" class="secondary">Copy summary</button>
+        <button type="button" id="share-card" class="secondary">Download share card</button>
+        <button type="button" id="share-x" class="secondary">Share on X</button>
       </div>
     </aside>
   </div>
