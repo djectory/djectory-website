@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sending EBS Notifications Through a TLS 1.3-Only Mail Provider | Djectory</title>
+  <meta name="description" content="How we kept a legacy EBS application sending mail after the provider required TLS 1.3, using a Postfix relay in the middle.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/article.css">
+  <link rel="stylesheet" href="/assets/css/modern.css">
+</head>
+<body>
+
+<header>
+  <nav class="site-nav">
+    <a class="brand" href="/">Djectory</a>
+    <ul>
+      <li><a href="/#knowledge">← Back to articles</a></li>
+      <li><a href="/#start-project">Start a project</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="article-container">
+
+  <header class="article-header">
+    <div class="article-meta">
+      <span class="tech-tag">EBS</span>
+      <span class="tech-tag">Postfix</span>
+      <span class="tech-tag">TLS</span>
+      <span class="tech-tag">SMTP</span>
+      <span class="tech-tag">RHEL</span>
+    </div>
+    <h1>Sending EBS notifications through a TLS 1.3-only mail provider</h1>
+    <p class="article-subtitle">An older EBS application could only negotiate TLS 1.1 or 1.2, but the mail provider had stopped accepting anything below 1.3. A small Postfix relay in the middle solved it without changing the application.</p>
+  </header>
+
+  <section class="project-summary-box">
+    <div class="summary-item">
+      <h4>Problem</h4>
+      <p>Workflow notifications stopped sending after the provider raised its minimum TLS version</p>
+    </div>
+    <div class="summary-item">
+      <h4>Constraint</h4>
+      <p>The application could not be upgraded on the required timescale</p>
+    </div>
+    <div class="summary-item">
+      <h4>Approach</h4>
+      <p>A Postfix relay that speaks the old TLS version inward and the new one outward</p>
+    </div>
+    <div class="summary-item">
+      <h4>Environment</h4>
+      <p>EBS application on RHEL, with a private relay VM</p>
+    </div>
+  </section>
+
+  <article class="article-body">
+
+    <h2>The problem</h2>
+    <p>Notifications from the workflow mailer stopped working after the mail provider raised its minimum TLS version. The application server could not negotiate a version the provider accepted. The application itself could not be upgraded to support newer TLS on the timescale the business needed, so we needed a way to keep it as it was and still meet the provider's requirement.</p>
+
+    <h2>The architecture</h2>
+    <p>We placed a small relay VM between the application and the provider. The application sends mail only to the relay, using the TLS version it already supports. The relay sends to the provider over a modern, authenticated connection.</p>
+
+    <div class="diagram-wrap">
+      <pre class="diagram-text">EBS application server (RHEL, TLS 1.1 / 1.2)
+        │   SMTP over implicit TLS, port 465
+        ▼
+Mail relay VM (RHEL, Postfix)           10.0.20.5
+        │   SMTP with STARTTLS, port 587, authenticated
+        ▼
+Mail provider (TLS 1.3)                 smtp.provider.example
+        │
+        ▼
+Recipient inbox</pre>
+      <div class="diagram-cap">Application to relay on port 465, relay to provider on port 587</div>
+    </div>
+
+    <h2>Why this design</h2>
+    <ul>
+      <li><strong>No change to the application.</strong> The EBS server keeps its existing mail settings, pointed at the relay.</li>
+      <li><strong>Modern TLS is handled in one place.</strong> Only the relay has to track the provider's requirements.</li>
+      <li><strong>Only the relay talks to the outside.</strong> The application server stays on the internal network.</li>
+    </ul>
+
+    <h2>Relay configuration</h2>
+    <p>These are the key settings on the relay. The addresses and hostnames are examples, so replace them with your own values.</p>
+
+    <div class="code-block">
+      <div class="code-header">/etc/postfix/main.cf (relay)</div>
+      <pre><code>relayhost = [smtp.provider.example]:587
+smtp_sasl_auth_enable = yes
+smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd
+smtp_sasl_security_options = noanonymous
+smtp_tls_security_level = encrypt
+smtp_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+mynetworks = 127.0.0.0/8, 10.0.10.5/32</code></pre>
+    </div>
+
+    <p>Two settings matter most:</p>
+    <ul>
+      <li><strong><code>mynetworks</code></strong> should list only the application server. If it lists more, the relay can be used by machines it was never meant to serve.</li>
+      <li><strong><code>sasl_passwd</code></strong> holds the provider credentials. Restrict its file permissions and never put it in a public repository or article.</li>
+    </ul>
+
+    <p>Port 465 on the relay is configured as an implicit-TLS listener in <code>master.cf</code>, so the application can connect with the TLS settings it already uses.</p>
+
+    <h2>Checks</h2>
+    <p>Test each hop separately. A TLS mismatch usually shows up as a generic connection failure, so checking the hops one at a time makes the fault easier to find.</p>
+
+    <div class="code-block">
+      <div class="code-header">Connection tests</div>
+      <pre><code># Application side: can the application complete a TLS handshake with the relay?
+openssl s_client -connect relay.example.internal:465
+
+# Relay side: does the provider accept a TLS 1.2 or later STARTTLS session?
+openssl s_client -starttls smtp -connect smtp.provider.example:587 -tls1_2</code></pre>
+    </div>
+
+    <p>Then send a test notification from the application and check that it reaches an inbox, not the spam folder.</p>
+
+    <h2>Deliverability</h2>
+    <p>Mail can be delivered and still land in spam. Confirm these records for the sending domain:</p>
+    <ul>
+      <li><strong>SPF:</strong> the domain lists the provider as an allowed sender.</li>
+      <li><strong>DKIM:</strong> signing is enabled with the provider, and the DNS record is published.</li>
+      <li><strong>DMARC:</strong> a policy exists. <code>p=none</code> is a reasonable starting point.</li>
+    </ul>
+
+    <div class="takeaways-box">
+      <ul>
+        <li>✔ <strong>Test each hop separately.</strong> A TLS mismatch shows up as a generic failure, so narrow it down one connection at a time.</li>
+        <li>✔ <strong>A relay isolates legacy components.</strong> The old application keeps working while the relay meets the provider's requirements.</li>
+        <li>✔ <strong>Lock the relay down before you test it.</strong> A relay that accepts mail from anyone can be abused for spam.</li>
+      </ul>
+    </div>
+
+  </article>
+
+  <div class="article-footer">
+    <a href="/#start-project" class="footer-cta">Have a mail or TLS problem like this? Start a project →</a>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <span class="brand-mini">Djectory</span> · Full-stack infrastructure · © 2026
+</footer>
+
+</body>
+</html>
